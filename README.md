@@ -64,7 +64,7 @@ copilot plugin install sdd@sdd
 ```
 
 The commands and agents keep their Claude Code names: `/sdd:specify <slug>`, agents `sdd:<name>`.
-To update: `copilot plugin marketplace update sdd`, then `copilot plugin update sdd@sdd`.
+To update to a new release: `copilot plugin update sdd@sdd`.
 Alternative for one project, without the plugin: the script installs into `.github/skills/` +
 `.github/agents/` (`--global` → `~/.copilot/`); then type `/` and pick `sdd-specify`:
 

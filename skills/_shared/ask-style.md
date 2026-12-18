@@ -11,8 +11,8 @@
 > and explained in full. Depth tunes the count; it never licenses a dry question.
 
 > **Hosts without the tool.** `AskUserQuestion` is a Claude Code mechanism. On GitHub Copilot CLI
-> the same question goes through its native `ask_user` tool, one question at a time. On Codex CLI
-> and Cursor — and on Copilot when `ask_user` is off — its form is **numbered plain text**: the
+> the same question goes through its native `ask_user` question form. On Codex CLI and Cursor —
+> and on Copilot when `ask_user` is off — its form is **numbered plain text**: the
 > same question, the same options with the same descriptions, one at a time, then stop and wait
 > for the answer ([`tool-adapters.md`](./tool-adapters.md)). Everything below applies unchanged:
 > same shape, same glosses, same four mandatory elements per option. A missing native tool is

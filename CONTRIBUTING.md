@@ -59,6 +59,9 @@ a fixed number.)
       too). Never edit a stamped copy — edit the source and re-run the script; the validator fails
       on a missing or stale copy.
 - [ ] **Invocation form is `/sdd:<name>`** — the namespaced form, never the hyphenated `/sdd-<name>`.
+- [ ] **A skill's `description` stays within 1000 characters.** The Agent Skills standard caps it at
+      1024 and Copilot CLI skips a longer skill entirely; the validator holds a 1000 budget. To get
+      under it, cut the prose — never a trigger phrase.
 - [ ] **Relative links resolve.** A `[text](./path.md)` target is a real file. The one exception is a
       template-runtime path (`../spec.md`, `../sad.md`, `../contracts/…`, …) that resolves only inside
       a generated `docs/features/<slug>/` folder — those are allowlisted in the validator.

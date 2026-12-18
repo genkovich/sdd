@@ -4,19 +4,16 @@ model: haiku
 effort: low
 agents: []
 description: >
-  Use to capture or update domain terms in CONTEXT.md before their meaning drifts —
-  whenever a fuzzy word shows up in an interview, spec, or review and you want one
-  canonical definition plus a NOT-reference so a homonym can't bite you in six months.
-  Triggers on "add term {X}", "what is {X} in our domain", "add to CONTEXT", "fix the
-  glossary", "define {X}", "/sdd:glossary {term}", "додай термін", "онови глосарій",
-  "що означає {X}". Two-level contract: repo-root CONTEXT.md holds project-wide terms,
-  docs/features/{slug}/CONTEXT.md holds feature-scoped ones; readers read both and the
-  per-feature entry wins. Lazy-bootstraps the target from a template, checks BOTH levels
-  for a conflicting existing entry, asks for a one-sentence definition + the concept it's
-  confused with, and appends one line to ## Glossary. Skip generic tech words (HTTP, queue,
-  cache) — those are not domain terms. Output: created/edited CONTEXT.md. Runs anytime, no
-  input gate; specify, clarify, design and api read its ## Glossary as the canonical source
-  of role and domain-term names.
+  Use to capture or update domain terms in CONTEXT.md before their meaning drifts — when a fuzzy
+  word shows up in an interview, spec or review and you want one canonical definition plus a
+  NOT-reference so a homonym can't bite later. Triggers on "add term {X}", "what is {X} in our
+  domain", "add to CONTEXT", "fix the glossary", "define {X}", "/sdd:glossary {term}", "додай
+  термін", "онови глосарій", "що означає {X}". Two levels: repo-root CONTEXT.md for project-wide
+  terms, docs/features/{slug}/CONTEXT.md for feature-scoped ones; readers read both and the feature
+  entry wins. Bootstraps the file from a template, checks both levels for a conflicting entry, asks
+  for a one-sentence definition + the concept it's confused with, and appends one line to ##
+  Glossary. Skips generic tech words (HTTP, queue, cache). No input gate; specify, clarify, design
+  and api read its ## Glossary as the canonical source of role and domain-term names.
 ---
 
 # Skill: glossary

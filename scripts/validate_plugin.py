@@ -19,6 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+# The Agent Skills standard caps a skill's `description` at 1024 characters, and hosts enforce
+# it: Copilot CLI refuses a longer skill outright («Skill description must be at most 1024
+# characters»), so roadmap / glossary / config never loaded there through v2.5.0. The budget sits
+# below the cap to absorb parser differences and the next small addition.
+DESCRIPTION_BUDGET = 1000
 
 errors: list[str] = []
 checks = 0
@@ -73,6 +78,37 @@ def read_frontmatter(path: Path) -> dict[str, str]:
         if m:
             fm[m.group(1)] = m.group(2).strip()
     return fm
+
+
+def skill_description(path: Path) -> str:
+    """The frontmatter `description` as a YAML parser would read it — stdlib only.
+
+    CI runs this validator without PyYAML, so this is the same parse install.sh uses: a block
+    scalar (`>`, `|`, `>-`, `|-`) is its indented lines stripped and joined by one space, and a
+    one-line value is taken as is. For the folded descriptions the skills use, the length equals
+    what PyYAML returns (bar its trailing newline).
+    """
+    text = path.read_text()
+    if not text.startswith("---"):
+        return ""
+    end = text.find("\n---", 3)
+    block = text[3:end] if end != -1 else ""
+    parts: list[str] = []
+    in_desc = False
+    for line in block.splitlines():
+        if in_desc:
+            if line.startswith((" ", "\t")):
+                parts.append(line.strip())
+                continue
+            if not line.strip():
+                continue
+            break
+        if line.startswith("description:"):
+            value = line.partition(":")[2].strip()
+            if value not in (">", "|", ">-", "|-"):
+                return value
+            in_desc = True
+    return " ".join(parts)
 
 
 def main() -> int:
@@ -227,6 +263,17 @@ def main() -> int:
     check((skills_dir / "_shared").is_dir() and not (skills_dir / "_shared" / "SKILL.md").exists(),
           "_shared is reference-only (no SKILL.md)",
           "_shared is missing or contains a SKILL.md")
+
+    # --- Agent Skills limits: a description over the standard's cap makes hosts drop the skill ---
+    print("== Agent Skills limits ==")
+    for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+        base = skill_md.parent.name
+        n = len(skill_description(skill_md))
+        check(1 <= n <= DESCRIPTION_BUDGET,
+              f"skill '{base}' description is {n} chars (budget {DESCRIPTION_BUDGET})",
+              f"skill '{base}' description is {n} chars, budget is {DESCRIPTION_BUDGET} — the Agent "
+              f"Skills standard caps it at 1024 and Copilot CLI and other Agent Skills validators "
+              f"skip a longer skill entirely; cut prose, keep every trigger phrase")
 
     # --- agents: name + description ---
     print("== agents ==")

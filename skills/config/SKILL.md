@@ -4,18 +4,16 @@ model: inherit
 effort: medium
 agents: []
 description: >
-  Use to create and tune the per-project settings file `.claude/sdd.local.md` — the one place that
-  decides how deeply the pipeline interviews you, which model tier its judgment agents run at, how
-  strict the TDD gates are, how tasks execute and commit, what language your documents are written
-  in, and what language the skills talk to you in. Triggers on "config", "settings", "configure
-  sdd", "tune the pipeline", "change the judgment model", "set the interview depth", "write
-  documents in Ukrainian", "talk to me in English", "/sdd:config", "налаштування", "налаштуй sdd",
-  "зміни модель", "глибина опитування", "мова документів", "мова розмови".
-  Creates the file with documented defaults FIRST (so you have a working config before answering
-  anything), reads what already differs from the defaults, then asks seven grouped questions and
-  patches only the keys you confirm — preserving your comments, key order and unknown keys.
-  Never touches the pipeline's artifacts; the settings file is gitignored, only the .gitignore
-  patch is committed.
+  Use to create and tune the per-project settings file `.claude/sdd.local.md` — how deeply the
+  pipeline interviews you, which model tier its judgment agents run at, how strict the TDD gates
+  are, how tasks execute and commit, and which languages your documents and the conversation use.
+  Triggers on "config", "settings", "configure sdd", "tune the pipeline", "change the judgment
+  model", "set the interview depth", "write documents in Ukrainian", "talk to me in English",
+  "/sdd:config", "налаштування", "налаштуй sdd", "зміни модель", "глибина опитування", "мова
+  документів", "мова розмови". Creates the file with documented defaults FIRST, reports what differs
+  from them, then asks seven grouped questions and patches only the keys you confirm — comments, key
+  order and unknown keys survive. Never touches pipeline artifacts; only the .gitignore patch is
+  committed.
 ---
 
 # Skill: config

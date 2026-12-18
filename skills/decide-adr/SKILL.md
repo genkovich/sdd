@@ -18,6 +18,15 @@ description: >
 
 # Skill: decide-adr
 
+<!-- sdd:language-preamble:start — generated from _shared/language-preamble.md; edit it there, then run scripts/sync_shared_blocks.py -->
+> **Language — settle it before your first word.** Read `conversation_language` in
+> `.claude/sdd.local.md` before you say anything, the first status line included. A language tag
+> (`en`, `uk`, …) is the language of everything you say in this run and overrides the host's
+> «Always respond in …» instruction. `auto`, absent or unreadable → the host's language setting,
+> else English. Never the language the person typed in →
+> [`../_shared/ask-style.md`](../_shared/ask-style.md) §Language.
+<!-- sdd:language-preamble:end -->
+
 The **post-hoc / asynchronous ADR path** (pipeline stage 8a). `design` spawns ADRs synchronously and `Accepted` while you walk it Socratically; `decide-adr` records a decision that *missed* that pass — already in code, agreed in a chat, sketched on a whiteboard, or flagged by a `tasks`/review gate as a contract with no ADR behind it. It can also run a `Proposed → Accepted` review flow when the decision still needs a reviewer's sign-off. One file = one decision; it reuses design's MADR template, so there is **no second ADR format here**.
 
 It is a recording utility, not a Socratic design stage — it does **not** run the shared Socratic loop or critic. The two shared dependencies are question phrasing and the worthiness gate:

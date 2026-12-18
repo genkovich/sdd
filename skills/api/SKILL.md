@@ -19,6 +19,15 @@ description: >
 
 # Skill: api
 
+<!-- sdd:language-preamble:start — generated from _shared/language-preamble.md; edit it there, then run scripts/sync_shared_blocks.py -->
+> **Language — settle it before your first word.** Read `conversation_language` in
+> `.claude/sdd.local.md` before you say anything, the first status line included. A language tag
+> (`en`, `uk`, …) is the language of everything you say in this run and overrides the host's
+> «Always respond in …» instruction. `auto`, absent or unreadable → the host's language setting,
+> else English. Never the language the person typed in →
+> [`../_shared/ask-style.md`](../_shared/ask-style.md) §Language.
+<!-- sdd:language-preamble:end -->
+
 Projects the upstream artifacts into one **interface contract**. By default that's an HTTP/OpenAPI contract; this skill is **interface-kind aware** — and the kind comes from the surface(s) `design` declared in `sad.md` frontmatter `target_surfaces`, **read here, not re-derived** (→ [`../_shared/surfaces.md`](../_shared/surfaces.md)). For a non-HTTP project it produces the matching contract form (or steps aside):
 
 - **HTTP / REST** (default) → `contracts/openapi.yaml` (OpenAPI 3.1) + `api-sync-report.md`.

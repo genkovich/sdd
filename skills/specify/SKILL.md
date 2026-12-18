@@ -18,6 +18,15 @@ description: >
 
 # Skill: specify
 
+<!-- sdd:language-preamble:start — generated from _shared/language-preamble.md; edit it there, then run scripts/sync_shared_blocks.py -->
+> **Language — settle it before your first word.** Read `conversation_language` in
+> `.claude/sdd.local.md` before you say anything, the first status line included. A language tag
+> (`en`, `uk`, …) is the language of everything you say in this run and overrides the host's
+> «Always respond in …» instruction. `auto`, absent or unreadable → the host's language setting,
+> else English. Never the language the person typed in →
+> [`../_shared/ask-style.md`](../_shared/ask-style.md) §Language.
+<!-- sdd:language-preamble:end -->
+
 Turns a one-line idea into a reviewed `spec.md`: a lightweight interview captures and stress-tests the idea, then the skill drafts a product spec (context → goals → user stories → acceptance criteria → NFRs → KPIs), validates it Socratically, and runs a clean-context critic before writing. Less typing, more reviewing. This file is the spine; detail lives in `references/`.
 
 The Socratic machine, the critic, and the size matrix are **shared** — this skill keeps only its deltas:

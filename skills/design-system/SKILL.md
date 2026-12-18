@@ -18,6 +18,15 @@ description: >
 
 # Skill: design-system
 
+<!-- sdd:language-preamble:start — generated from _shared/language-preamble.md; edit it there, then run scripts/sync_shared_blocks.py -->
+> **Language — settle it before your first word.** Read `conversation_language` in
+> `.claude/sdd.local.md` before you say anything, the first status line included. A language tag
+> (`en`, `uk`, …) is the language of everything you say in this run and overrides the host's
+> «Always respond in …» instruction. `auto`, absent or unreadable → the host's language setting,
+> else English. Never the language the person typed in →
+> [`../_shared/ask-style.md`](../_shared/ask-style.md) §Language.
+<!-- sdd:language-preamble:end -->
+
 The design-side twin of `survey`: **once per repo** it fixes the **design canon** in
 `docs/design-system.md` — which tool screens are drawn with (`figma` / `pencil` / `code`), the
 platform posture, where tokens come from, and the component inventory new screens must compose.

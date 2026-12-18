@@ -53,6 +53,11 @@ a fixed number.)
       detect what the repo uses, or name it «whatever your repo already uses».
 - [ ] **Every skill ends with the handoff block** ([`skills/_shared/handoff.md`](./skills/_shared/handoff.md))
       as its final step.
+- [ ] **Every skill opens with the language preamble** — the one deliberate copy of a `_shared/`
+      text. It lives in [`skills/_shared/language-preamble.md`](./skills/_shared/language-preamble.md);
+      `python3 scripts/sync_shared_blocks.py` stamps it under each `# Skill:` heading (a new skill
+      too). Never edit a stamped copy — edit the source and re-run the script; the validator fails
+      on a missing or stale copy.
 - [ ] **Invocation form is `/sdd:<name>`** — the namespaced form, never the hyphenated `/sdd-<name>`.
 - [ ] **Relative links resolve.** A `[text](./path.md)` target is a real file. The one exception is a
       template-runtime path (`../spec.md`, `../sad.md`, `../contracts/…`, …) that resolves only inside

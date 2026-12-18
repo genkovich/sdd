@@ -109,6 +109,11 @@ English. The two keys never read each other: `artifact_language: uk` with
 `conversation_language: en` is English questions about a Ukrainian document. Only `config`
 changes either key.
 
+**Before the first word.** A model fixes its reply language with its first words, before it opens
+this file. So every `SKILL.md` carries the short form of this rule at its top, stamped from one
+source — [`language-preamble.md`](./language-preamble.md). Change this section and that block
+together, then run `python3 scripts/sync_shared_blocks.py`.
+
 ## Forbidden
 
 - Terse labels in any language that name no next step («OK», «Yes», «Option A», «Reword») — the

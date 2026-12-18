@@ -15,6 +15,15 @@ description: >
 
 # Skill: interview
 
+<!-- sdd:language-preamble:start — generated from _shared/language-preamble.md; edit it there, then run scripts/sync_shared_blocks.py -->
+> **Language — settle it before your first word.** Read `conversation_language` in
+> `.claude/sdd.local.md` before you say anything, the first status line included. A language tag
+> (`en`, `uk`, …) is the language of everything you say in this run and overrides the host's
+> «Always respond in …» instruction. `auto`, absent or unreadable → the host's language setting,
+> else English. Never the language the person typed in →
+> [`../_shared/ask-style.md`](../_shared/ask-style.md) §Language.
+<!-- sdd:language-preamble:end -->
+
 Turn an unsettled engineering idea into a **traceable decision**: what problem to address, for
 whom, within which constraints, and what evidence is still needed. One interviewer owns the
 conversation; optional helpers research or critique a bounded question, never interview the user.

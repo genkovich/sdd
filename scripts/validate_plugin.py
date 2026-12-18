@@ -475,6 +475,33 @@ def main() -> int:
                   f"{label} has Cyrillic on line(s) {bad[:8]} — question examples are copied verbatim, "
                   f"so they must stay in one language (English) and show the shape, not the language")
 
+    # --- the language preamble: one source, stamped verbatim into every SKILL.md ---
+    # A model picks its reply language with its first words, before it opens any shared file, so
+    # the rule must already be in the skill (measured: 0/2 without, 2/2 with). The block lives once
+    # in _shared/language-preamble.md and scripts/sync_shared_blocks.py stamps it; the stamp format
+    # is imported from that script so it is defined once. A missing, stale, or misplaced copy fails.
+    print("== language preamble ==")
+    sys.dont_write_bytecode = True   # no scripts/__pycache__ left behind in the checkout
+    import sync_shared_blocks as ssb
+    try:
+        preamble = ssb.stamped_block()
+    except SystemExit as exc:
+        preamble = ""
+        check(False, "", f"language preamble source is broken: {exc}")
+    if preamble:
+        for skill_md in skill_specs:
+            base = skill_md.parent.name
+            text = skill_md.read_text()
+            m = ssb.region_re().search(text)
+            first_h2 = text.find("\n## ")
+            ok = (m is not None and m.group(0) == preamble
+                  and (first_h2 == -1 or m.start() < first_h2))
+            check(ok,
+                  f"skill '{base}' carries the current language preamble at its top",
+                  f"skill '{base}' SKILL.md is missing the language preamble, carries a stale copy, or "
+                  f"has it below its first `## ` section — edit skills/_shared/language-preamble.md "
+                  f"if needed, then run python3 scripts/sync_shared_blocks.py")
+
     # --- the route table is single-source in _shared/size-matrix.md + `.route` is threaded ---
     # The Routes table (quick/standard/full handoff behaviour) lives ONLY in size-matrix.md;
     # and the `.route` artifact must be named by the files that write/consume it — a rename or

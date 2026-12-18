@@ -17,6 +17,15 @@ description: >
 
 # Skill: screens
 
+<!-- sdd:language-preamble:start — generated from _shared/language-preamble.md; edit it there, then run scripts/sync_shared_blocks.py -->
+> **Language — settle it before your first word.** Read `conversation_language` in
+> `.claude/sdd.local.md` before you say anything, the first status line included. A language tag
+> (`en`, `uk`, …) is the language of everything you say in this run and overrides the host's
+> «Always respond in …» instruction. `auto`, absent or unreadable → the host's language setting,
+> else English. Never the language the person typed in →
+> [`../_shared/ask-style.md`](../_shared/ask-style.md) §Language.
+<!-- sdd:language-preamble:end -->
+
 Turns the approved architecture into the **screen manifest** — the one artifact `tasks`,
 `implement` and `review` read for what every screen shows in every state. It runs **between `api`
 and `tasks`**: by then the states are *derivable*, not invented — `default` plus every state the

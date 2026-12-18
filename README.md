@@ -299,9 +299,10 @@ on disk. Commands (`/sdd:…`), paths, keys and the handoff headings (`What I di
 the next skill run. On a host with no response-language setting, `auto` means English. The rule
 sits at the top of every `SKILL.md` because a model settles its reply language with its first words,
 before it opens any other file.
-One line can still slip: a skill's very first status line («reading the settings…») may come
-before it has read the key, in your tool's or your typed language; everything after it — every
-question, option and the handoff — follows the key.
+Short status lines can still slip: the very first one («reading the settings…») may come before
+the skill has read the key, in your tool's or your typed language, and Cursor tends to write its
+brief progress notes between steps in the language of its own rules. Every question, option and
+the handoff follows the key — checked on Claude Code, Codex CLI and Cursor.
 
 Command detection (for `implement`'s gate) is a stack-agnostic cascade: settings override →
 Makefile → `package.json` scripts → language manifests → Docker probe for integration.

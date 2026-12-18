@@ -47,8 +47,8 @@ model-availability degrade rule, in
   unavailable model degrades per the roster rule (retry once on `inherit` — never block).
 - **Env path.** The engine exports `CLAUDE_CODE_EFFORT_LEVEL` / `CLAUDE_CODE_SUBAGENT_MODEL` for
   the dispatch when these keys are set — the reliable lever (frontmatter alone may not suffice; see
-  [`../../_shared/agent-roster.md`](../../_shared/agent-roster.md)). Claude Code only — Codex CLI
-  and Cursor ignore them → [`../../_shared/tool-adapters.md`](../../_shared/tool-adapters.md).
+  [`../../_shared/agent-roster.md`](../../_shared/agent-roster.md)). Claude Code only — Codex CLI,
+  Cursor and Copilot CLI ignore them → [`../../_shared/tool-adapters.md`](../../_shared/tool-adapters.md).
 - **`.size` scaling.** The engine raises the default effort for **L/XL** features (execution agents
   → `high`) before dispatch and keeps the cheap defaults for **XS/S** — a cross-module change is
   where reasoning depth pays off. An explicit `effort_<role>` in the settings always wins over the

@@ -10,12 +10,13 @@
 > explanatory rule below is unchanged at every depth** — even a single easy-level question is glossed
 > and explained in full. Depth tunes the count; it never licenses a dry question.
 
-> **Hosts without the tool.** `AskUserQuestion` is a Claude Code mechanism. On Codex CLI and Cursor
-> its form is **numbered plain text** — the same question, the same options with the same
-> descriptions, one at a time, then stop and wait for the answer
-> ([`tool-adapters.md`](./tool-adapters.md)). Everything below applies unchanged: same shape, same
-> glosses, same four mandatory elements per option. A missing native tool is **never** a reason to
-> skip a question, answer it for the user, or block the stage.
+> **Hosts without the tool.** `AskUserQuestion` is a Claude Code mechanism. On GitHub Copilot CLI
+> the same question goes through its native `ask_user` tool, one question at a time. On Codex CLI
+> and Cursor — and on Copilot when `ask_user` is off — its form is **numbered plain text**: the
+> same question, the same options with the same descriptions, one at a time, then stop and wait
+> for the answer ([`tool-adapters.md`](./tool-adapters.md)). Everything below applies unchanged:
+> same shape, same glosses, same four mandatory elements per option. A missing native tool is
+> **never** a reason to skip a question, answer it for the user, or block the stage.
 
 ## Interview exception — concise, adaptive questions
 
@@ -89,8 +90,8 @@ language.
 
 **What it covers** — everything the skill says to the person:
 
-- the `AskUserQuestion` question, option labels and descriptions (and the numbered plain-text form
-  on Codex CLI / Cursor);
+- the `AskUserQuestion` question, option labels and descriptions (and Copilot CLI's `ask_user`, or
+  the numbered plain-text form on Codex CLI / Cursor);
 - status lines, refusals, warnings, and the retelling of agent reports;
 - the bullets of the stage-handoff block ([`handoff.md`](./handoff.md)).
 

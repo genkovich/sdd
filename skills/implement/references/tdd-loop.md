@@ -123,6 +123,6 @@ creates one native task per `T<n>` at the start and updates it at each transitio
 (`pending` / `in_progress` / `completed`) plus an `activeForm` naming the step («T3 · GREEN —
 implementing order validation»). In team mode teammates may claim/complete native tasks themselves;
 the lead only fills the gaps. No such tools (newer models without `CLAUDE_CODE_ENABLE_TODO_TOOLS`,
-Codex CLI, Cursor) → skip silently ([`../../_shared/tool-adapters.md`](../../_shared/tool-adapters.md)).
+Codex CLI, Cursor, Copilot CLI) → skip silently ([`../../_shared/tool-adapters.md`](../../_shared/tool-adapters.md)).
 On any disagreement the three status files win.
 

@@ -142,6 +142,6 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 - [`./references/detection.md`](./references/detection.md) — host signals, ranked, and the always-confirm rule.
 - [`./references/interview.md`](./references/interview.md) — the seven questions (the content contract, rendered in the conversation language) + the question → keys map.
 - [`../_shared/ask-style.md`](../_shared/ask-style.md) — how every question is phrased.
-- [`../_shared/tool-adapters.md`](../_shared/tool-adapters.md) — what each Claude mechanism maps to under Codex CLI / Cursor.
+- [`../_shared/tool-adapters.md`](../_shared/tool-adapters.md) — what each Claude mechanism maps to under Codex CLI / Cursor / Copilot CLI.
 - [`../_shared/agent-roster.md`](../_shared/agent-roster.md) — what the model tier actually changes.
 - [`../implement/references/settings.md`](../implement/references/settings.md) — the engine-side delta.

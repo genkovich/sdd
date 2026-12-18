@@ -64,15 +64,17 @@ autodetect».
 
 > **CONTEXT.** Two pipeline settings work only in Claude Code: `team_mode` (an agent team through
 > `TeamCreate`) and `workflow_mode` (a dynamic `Workflow` that runs independent tasks in parallel).
-> Codex CLI and Cursor have neither mechanism, so the engine there always runs sequentially with a
-> single agent. **WHY IT MATTERS.** Written as enabled on a host that lacks them, these settings
-> look like they work but behave differently — and the person finds out only at `implement`. So we
-> confirm the tool explicitly. Here is what I saw: `<list the signals from detection.md and what
-> each points at; when the traces conflict, name the conflict directly>`. **READ OPTIONS.**
+> Codex CLI, Cursor and GitHub Copilot CLI have neither mechanism, so the engine there always runs
+> sequentially with a single agent. **WHY IT MATTERS.** Written as enabled on a host that lacks
+> them, these settings look like they work but behave differently — and the person finds out only
+> at `implement`. So we confirm the tool explicitly. Here is what I saw: `<list the signals from
+> detection.md and what each points at; when the traces conflict, name the conflict directly>`.
+> **READ OPTIONS.**
 
 - **«Claude Code»** — I keep the execution-mode question (Q4) in full: the agent team, Workflow and parallelism above 1 are all available. Nothing is clamped.
 - **«Codex CLI»** — I clamp `team_mode: false`, `workflow_mode: off`, `max_parallel_agents: 1` and say so on its own line in the «derived, not asked» list. This is not a loss: sequential single-agent TDD is the documented baseline both modes degrade to anyway. The rest of the questions stay the same.
 - **«Cursor»** — The same as Codex: the same three keys clamped for the same reason, the rest of the questions unchanged.
+- **«GitHub Copilot CLI»** — The same as Codex, whether SDD came in as the plugin (`/sdd:config`) or through the script (`sdd-config`): the same three keys clamped for the same reason, the rest of the questions unchanged.
 
 ### Q2 — model tier
 
@@ -123,7 +125,7 @@ autodetect».
 
 - **«Let the engine decide, one commit per task» (Recommended)** — `team_mode: false`, `workflow_mode: auto`, `max_parallel_agents: 3`, `isolation: worktree`, `auto_commit: per_task`, `branch_strategy: feature`. This is the default, and the name is literal: the mode is picked from the shape of the graph. A narrow chain of tasks runs sequentially, but **a wide independent graph runs as a Workflow and really does start up to three agents at once**, each in its own worktree under `.worktrees/`. If you want a guaranteed single stream, that is «Strictly sequential, one stream» below, not this one. Every task closes with its own commit carrying the `SDD-Task` and `SDD-AC` trailers, and the work happens on a separate feature branch.
 - **«Agent team»** — `team_mode: true`: `test-author` → `implementer` → `reviewer` over the graph, coordinated through a shared task list, one worktree per agent. The fastest mode on a large feature with many independent tasks. The downside: the log gets harder to read, and on a narrow graph there is no gain at all. Works only in Claude Code.
-- **«Strictly sequential, one stream»** — `team_mode: false`, `workflow_mode: off`, `max_parallel_agents: 1`, `isolation: inplace`: one working copy, no worktrees, tasks one after another, no exceptions. The easiest to read and debug, slower on a wide graph. It is also what a non-Claude host is clamped to, so on Codex and Cursor this option describes the real behaviour rather than a choice. Pick it when you want to see exactly one stream of work.
+- **«Strictly sequential, one stream»** — `team_mode: false`, `workflow_mode: off`, `max_parallel_agents: 1`, `isolation: inplace`: one working copy, no worktrees, tasks one after another, no exceptions. The easiest to read and debug, slower on a wide graph. It is also what a non-Claude host is clamped to, so on Codex, Cursor and Copilot CLI this option describes the real behaviour rather than a choice. Pick it when you want to see exactly one stream of work.
 - **«Leave commits to me»** — `auto_commit: off` plus the defaults for the rest: the engine writes code and runs the gates but commits nothing. The document stages (`specify`, `design`, `tasks` and the rest) also stop committing their documents and only print ready-to-run commands in the handoff. You decide what to commit and how. The downside: the `SDD-Task` / `SDD-AC` trailers disappear, and they are what the «acceptance criterion → commit» traceability is built from later.
 
 ---

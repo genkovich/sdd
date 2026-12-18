@@ -56,6 +56,31 @@ flowchart LR
 
 After updating to a new release: re-run `/plugin install sdd@sdd`, then `/reload-plugins`.
 
+**GitHub Copilot CLI** — Copilot installs the same plugin, in a shell:
+
+```sh
+copilot plugin marketplace add genkovich/sdd
+copilot plugin install sdd@sdd
+```
+
+The commands and agents keep their Claude Code names: `/sdd:specify <slug>`, agents `sdd:<name>`.
+To update: `copilot plugin marketplace update sdd`, then `copilot plugin update sdd@sdd`.
+Alternative for one project, without the plugin: the script installs into `.github/skills/` +
+`.github/agents/` (`--global` → `~/.copilot/`); then type `/` and pick `sdd-specify`:
+
+```sh
+cd your-project
+curl -fsSL https://raw.githubusercontent.com/genkovich/sdd/main/install.sh | bash -s -- copilot
+```
+
+**Pick the plugin or a script, not both** — together Copilot lists every skill twice (`/sdd:specify`
+and `sdd-specify`). The Codex script counts as a script here: Copilot reads its `.agents/skills/`
+too. Undo: `copilot plugin uninstall sdd@sdd` (plugin) or `install.sh copilot --uninstall`
+(script). Copilot fits only 15,000 characters of skill descriptions into its prompt and warns
+`skills exceeded the … skill prompt budget`: a typed `/sdd:…` command still loads its skill in
+full, but Copilot picking a skill on its own is less reliable — `SKILL_CHAR_BUDGET=60000` in the
+environment fits them all.
+
 **Codex CLI** — `cd` into your project first (installs into `.agents/skills/` + `.codex/agents/`
 of the current directory; `--global` for `~`, `--prefix DIR` for an arbitrary directory):
 
@@ -80,7 +105,7 @@ curl -fsSL https://raw.githubusercontent.com/genkovich/sdd/main/install.sh | bas
 ```
 
 How every Claude-specific mechanism — `AskUserQuestion`, subagents, `/clear`, the implement
-engine modes — maps to Codex / Cursor is one table:
+engine modes — maps to Codex / Cursor / Copilot CLI is one table:
 [`skills/_shared/tool-adapters.md`](./skills/_shared/tool-adapters.md).
 
 ## First run
@@ -275,7 +300,7 @@ Grouped the way `/sdd:config` asks about them — one answer per group, several 
 | **Conversation language** | `conversation_language` | `auto` | the language the skills talk to you in — questions, options, status, handoff bullets. A language tag wins over the host's own language setting; `auto` follows that setting (Claude Code: `language`), else English. Never guessed from what you type, and independent of the document language |
 | **Model tier** | `judgment_model`, `model_test_author`, `model_implementer`, `model_reviewer`, `effort_test_author`, `effort_implementer`, `effort_reviewer` | judgment `opus`, execution `sonnet` | which tier the judgment agents and the execution agents run at. `judgment_model` is one switch for all five judges; `opus` is a floor, not a pin |
 | **Strictness & gates** | `tdd`, `stop_on_red`, `max_red_retries`, `gate_lint`, `gate_vet`, `require_integration` | `true` / `true` / `3` / `true` / `true` / `auto` | whether the failing test comes first, what a surviving red does to the run, and which tiers the per-task gate runs |
-| **Execution & commits** | `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `auto_commit`, `branch_strategy` | `false` / `auto` / `3` / `worktree` / `per_task` / `feature` | sequential vs. agent team vs. dynamic workflow, how wide it fans out, and how finely the work commits (every document stage also commits its own documents, one commit per document; `auto_commit: off` turns that off too). `team_mode` / `workflow_mode` need Claude Code — on Codex CLI and Cursor they clamp to sequential |
+| **Execution & commits** | `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `auto_commit`, `branch_strategy` | `false` / `auto` / `3` / `worktree` / `per_task` / `feature` | sequential vs. agent team vs. dynamic workflow, how wide it fans out, and how finely the work commits (every document stage also commits its own documents, one commit per document; `auto_commit: off` turns that off too). `team_mode` / `workflow_mode` need Claude Code — on Codex CLI, Cursor and Copilot CLI they clamp to sequential |
 | **Commands** *(never asked)* | `cmd_test_unit`, `cmd_test_integration`, `cmd_lint`, `cmd_vet` | `""` | empty means autodetect, which beats a pinned command that goes stale. Fill one only for a repo the cascade can't read |
 
 ### Languages — what you read vs. what the skills say
@@ -357,7 +382,7 @@ skipped.
 .claude-plugin/   plugin.json + marketplace.json (self-marketplace)
 .codex-plugin/    Codex CLI plugin manifest (+ .agents/plugins/marketplace.json — its self-marketplace)
 .cursor-plugin/   Cursor plugin manifest (skills/ + agents/ auto-discovered from the root)
-install.sh        Codex CLI / Cursor installer — copies the subtree, prefixes skill names, generates functional agents
+install.sh        Codex CLI / Cursor / Copilot CLI installer — copies the subtree, prefixes skill names, generates functional agents
 agents/           explorer, test-author, implementer, reviewer, critic, devils-advocate, researcher, strategist, analyst, pen-keeper
 scripts/          validate_plugin.py (CI gate: manifests + skill/agent frontmatter + the consistency invariants — links resolve, /sdd: form, handoff block, single-source taxonomy, no _shared orphans)
 skills/_shared/   canonical agent-roster / artifact-language / ask-style / critic / diagram-presentation / handoff / interview-depth / mermaid-check / self-check / settings-file / size-matrix / socratic-loop / surfaces / tool-adapters (referenced, not duplicated)

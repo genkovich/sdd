@@ -7,8 +7,8 @@
 > exists because a bare «Next: …» line is hard to act on — the user can't tell what changed, which
 > files to open, or what to run next without scrolling back.
 
-Running under Codex CLI or Cursor? The `/clear` and `/sdd:<next>` forms map to the host tool's
-equivalents per [`tool-adapters.md`](./tool-adapters.md).
+Running under Codex CLI, Cursor or Copilot CLI? The `/clear` and `/sdd:<next>` forms map to the
+host tool's equivalents per [`tool-adapters.md`](./tool-adapters.md).
 
 ## Language of the block — decide it before writing a word
 

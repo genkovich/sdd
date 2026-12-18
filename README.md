@@ -170,7 +170,7 @@ whole-change check a human reviewer would do; `ship` runs the feature for real.
   8-section `docs/idea-brief.md` with decisions, evidence and readiness. Outside a repo or in Plan
   Mode it stays talk-only; headless it stops before writes/helpers. `specify` reuses its answers.
 - **config** — the per-project settings file `.claude/sdd.local.md`: creates it with documented
-  defaults, then walks six grouped questions and patches only the keys you confirm (your comments,
+  defaults, then walks seven grouped questions and patches only the keys you confirm (your comments,
   key order and unknown keys survive untouched). The **only** skill that changes a setting — the six
   creating skills create and read, they never offer to tune.
 - **classify-size** — size the feature XS/S/M/L/XL (writes `.size`); later skills read it. Run it
@@ -232,7 +232,7 @@ writable brief step), so the file exists before downstream stages need it
 instead of surfacing three stages later. It's per-project, gitignored (the `.gitignore` patch is
 the only committed part), and self-documenting: every key carries its default and allowed values
 inline. **`/sdd:config` is the only thing that changes a value** — it creates the file first, so
-you have a working config before answering anything, then asks six grouped questions and patches
+you have a working config before answering anything, then asks seven grouped questions and patches
 only the keys you confirm.
 
 This is exactly what lands on disk, defaults and all:
@@ -240,6 +240,7 @@ This is exactly what lands on disk, defaults and all:
 ```yaml
 interview_depth: medium    # easy | medium | hard — plugin-wide default for specify/clarify/design
 artifact_language: en      # en | uk (any language tag) — language pipeline DOCUMENTS are written in
+conversation_language: auto # auto | en | uk (any language tag) — language skills TALK to you in; a tag overrides the host's language
 tdd: true                  # enforce red→green→refactor
 team_mode: false           # true → agent team via TeamCreate
 workflow_mode: auto        # auto → dynamic Workflow; off → never
@@ -271,6 +272,7 @@ Grouped the way `/sdd:config` asks about them — one answer per group, several 
 |---|---|---|---|
 | **Interview depth** | `interview_depth` | `medium` | how many questions `specify` / `clarify` / `design` ask before deciding for you; never changes *what* is covered |
 | **Document language** | `artifact_language` | `en` | the prose language of every pipeline document; headings, frontmatter and machine tokens stay English |
+| **Conversation language** | `conversation_language` | `auto` | the language the skills talk to you in — questions, options, status, handoff bullets. A language tag wins over the host's own language setting; `auto` follows that setting (Claude Code: `language`), else English. Never guessed from what you type, and independent of the document language |
 | **Model tier** | `judgment_model`, `model_test_author`, `model_implementer`, `model_reviewer`, `effort_test_author`, `effort_implementer`, `effort_reviewer` | judgment `opus`, execution `sonnet` | which tier the judgment agents and the execution agents run at. `judgment_model` is one switch for all five judges; `opus` is a floor, not a pin |
 | **Strictness & gates** | `tdd`, `stop_on_red`, `max_red_retries`, `gate_lint`, `gate_vet`, `require_integration` | `true` / `true` / `3` / `true` / `true` / `auto` | whether the failing test comes first, what a surviving red does to the run, and which tiers the per-task gate runs |
 | **Execution & commits** | `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `auto_commit`, `branch_strategy` | `false` / `auto` / `3` / `worktree` / `per_task` / `feature` | sequential vs. agent team vs. dynamic workflow, how wide it fans out, and how finely the work commits (every document stage also commits its own documents, one commit per document; `auto_commit: off` turns that off too). `team_mode` / `workflow_mode` need Claude Code — on Codex CLI and Cursor they clamp to sequential |

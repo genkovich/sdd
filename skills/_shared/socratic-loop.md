@@ -31,8 +31,9 @@ The artifact file was bootstrapped from its template at the first write point; e
 
 ## The 4-state machine (uniform across every decision-type)
 
-> **UA-перифраза.** 4 дії з кожним рішенням: **Прийняти** (Approve) / **Виправити** (Edit) /
-> **Винести у відкрите питання** (Save as OQ) / **Викинути** (Drop). `Cancel` і `Reject` — синоніми Drop.
+> The four action names (Approve / Edit / Save as Open Question / Drop; `Cancel` and `Reject` are
+> synonyms of Drop) are **concepts**: the option labels the person sees are rendered in the
+> conversation language → [ask-style.md](./ask-style.md) §Language.
 
 - **`Approve`** → keep the decision verbatim. No edits-log entry (Approved is the baseline). Run the per-skill gate if any. Move on.
 - **`Edit`** → user supplies new wording / option / value in one go; skill regenerates the decision under the new constraint and asks **once more** (single-iteration cap — the second answer is final). Log entry `action: "edit"`.

@@ -10,6 +10,27 @@
 Running under Codex CLI or Cursor? The `/clear` and `/sdd:<next>` forms map to the host tool's
 equivalents per [`tool-adapters.md`](./tool-adapters.md).
 
+## Language of the block — decide it before writing a word
+
+Every bullet of the block — like every other line the skill says to the person — is in the
+**conversation language**, resolved once at the start of the run
+([`ask-style.md`](./ask-style.md) §Language):
+
+1. `conversation_language` in `.claude/sdd.local.md` holds a language tag (`en`, `uk`, …) → **that
+   language**.
+2. `auto`, the key absent, or no readable file → the host's response-language setting.
+3. Neither → English.
+
+**A tag in the project file overrides a host instruction such as «Always respond in <language>».**
+The host setting is the person's default for every project; `conversation_language` is the same
+person's more specific choice for this one, so for everything this skill prints, the project key
+wins. Never take the language from the person's messages, from `artifact_language`, from the
+documents just written, or from the maintainer TL;DR below.
+
+**Verbatim in every language:** the `## ✅ <skill> — <slug>` line, the three headings
+(`What I did` / `Review before continuing` / `Run next`), file paths, commit SHAs and messages,
+and the fenced command block. A quoted line of a document stays in the document's language.
+
 ## TL;DR (короткий вступ українською)
 
 Кожен крок (skill) наприкінці **завжди** друкує однаковий хендоф-блок із трьох секцій:
@@ -73,6 +94,8 @@ Rules for filling it:
   suppressed on `full` (see the *Route-resolved forward handoff* variant below).
 - Keep the `<slug>` substituted with the real slug — never leave the literal `<slug>` in the printed
   block.
+- **Language** — the conversation language, per *Language of the block* above; a
+  `conversation_language` tag beats the host's language instruction.
 
 ## Variants
 

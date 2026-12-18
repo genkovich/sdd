@@ -433,6 +433,48 @@ def main() -> int:
               f"skills/{name}/SKILL.md never mentions 'artifact-language.md' — every artifact-writing "
               f"skill must carry the language pointer")
 
+    # --- conversation language: configuration, never a hard-coded language ---
+    # The 2026-12-05 bug: ask-style.md pinned every question to one language and its examples
+    # carried that language into every run, so the agent switched language on each AskUserQuestion.
+    # (1) the conversation_language key is documented wherever it is defined or resolved; (2) no
+    # doc hard-codes «<language> throughout» again (tested on whitespace-collapsed text, so a line
+    # wrap can't hide it); (3) the files whose examples a model copies verbatim stay in ONE language
+    # — examples show the shape, not the language.
+    print("== conversation language ==")
+    for rel in ("skills/_shared/settings-file.md", "skills/_shared/ask-style.md",
+                "skills/_shared/handoff.md", "skills/implement/references/settings.md",
+                "skills/config/references/interview.md"):
+        check("conversation_language" in (ROOT / rel).read_text(),
+              f"{rel} documents conversation_language",
+              f"{rel} never mentions 'conversation_language' — the key must be named wherever the "
+              f"conversation language is defined or resolved")
+    THROUGHOUT = re.compile(r"\b(ukrainian|english) throughout\b")
+    pinned = [str(f.relative_to(ROOT)) for f in doc_pool + [ROOT / "README.md"]
+              if THROUGHOUT.search(flat(f))]
+    check(not pinned,
+          "no doc pins the conversation to one language («… throughout»)",
+          f"{', '.join(pinned)} hard-codes the conversation language («<language> throughout») — the "
+          f"language is configuration: conversation_language → _shared/ask-style.md §Language")
+    CYRILLIC = re.compile(r"[\u0400-\u04FF]")  # the Cyrillic block, as escapes
+    ask_text = (ROOT / "skills" / "_shared" / "ask-style.md").read_text()
+    if check("\n## Why" in ask_text,
+             "skills/_shared/ask-style.md keeps its `## Why` section (the example-scan boundary)",
+             "skills/_shared/ask-style.md lost its `## Why` heading — the Cyrillic scan of its examples "
+             "stops there, so a rename would silently change what is checked"):
+        example_texts = {
+            "skills/_shared/ask-style.md (before ## Why)": ask_text[:ask_text.index("\n## Why")],
+            "skills/design/references/ask-examples.md":
+                (ROOT / "skills" / "design" / "references" / "ask-examples.md").read_text(),
+            "skills/config/references/interview.md":
+                (ROOT / "skills" / "config" / "references" / "interview.md").read_text(),
+        }
+        for label, text in example_texts.items():
+            bad = [i for i, line in enumerate(text.splitlines(), 1) if CYRILLIC.search(line)]
+            check(not bad,
+                  f"{label} carries its question examples in one language (no Cyrillic)",
+                  f"{label} has Cyrillic on line(s) {bad[:8]} — question examples are copied verbatim, "
+                  f"so they must stay in one language (English) and show the shape, not the language")
+
     # --- the route table is single-source in _shared/size-matrix.md + `.route` is threaded ---
     # The Routes table (quick/standard/full handoff behaviour) lives ONLY in size-matrix.md;
     # and the `.route` artifact must be named by the files that write/consume it — a rename or
@@ -536,7 +578,8 @@ def main() -> int:
         except (OSError, subprocess.CalledProcessError) as exc:
             fm = body = ""
             check(False, "", f"running install.sh's awk extraction failed: {exc}")
-        check("interview_depth:" in fm and "judgment_model:" in fm and fm.count(":") >= 25,
+        check("interview_depth:" in fm and "judgment_model:" in fm
+              and "conversation_language:" in fm and fm.count(":") >= 26,
               f"install.sh extracts the full settings frontmatter ({len(fm.splitlines())} lines)",
               "install.sh's awk no longer extracts the documented frontmatter from "
               "_shared/settings-file.md — check the `## The documented frontmatter` heading and "

@@ -27,6 +27,7 @@
 | **Change values** (the only writer of existing keys) | [`config`](../config/SKILL.md) | asks, then patches confirmed keys in place. No other skill ever offers to tune a value. |
 | **Read** `interview_depth` | `interview` · `specify` · `clarify` · `design` · `sequences` · `ux-flows` | question ceiling in `interview`; otherwise pre-selects the depth dial → [`interview-depth.md`](./interview-depth.md) |
 | **Read** `artifact_language` | every artifact-writing skill | the prose language of pipeline documents → [`artifact-language.md`](./artifact-language.md) |
+| **Read** `conversation_language` | every skill (all person-facing text) | the language skills talk to the person in → [`ask-style.md`](./ask-style.md) §Language |
 | **Read** `judgment_model` / `model_<role>` / `effort_<role>` | every skill that dispatches an agent | the tier each agent runs at → [`agent-roster.md`](./agent-roster.md) |
 | **Read** the engine keys (`tdd`, `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `stop_on_red`, `max_red_retries`, `gate_*`, `require_integration`, `auto_commit`, `branch_strategy`, `cmd_*`) | `implement` (`cmd_*` + gates also `fix`) | → [`../implement/references/settings.md`](../implement/references/settings.md) |
 | **Read** `auto_commit` | every skill that writes a document | `off` → no commits, the handoff prints the commands → [`write-and-commit.md`](./write-and-commit.md) |
@@ -64,6 +65,7 @@ rides along in the stage's first commit ([`write-and-commit.md`](./write-and-com
 ```yaml
 interview_depth: medium    # easy | medium | hard — plugin-wide default for specify/clarify/design (see _shared/interview-depth.md)
 artifact_language: en      # en | uk (any language tag) — language pipeline DOCUMENTS are written in; headings + machine tokens stay English (see _shared/artifact-language.md)
+conversation_language: auto     # auto | en | uk (any language tag) — language skills TALK to you in (questions, options, status, handoffs); a tag OVERRIDES the host's language setting; auto = follow the host's setting, else en (see _shared/ask-style.md)
 tdd: true                  # enforce red→green→refactor
 team_mode: false           # true → agent team via TeamCreate
 workflow_mode: auto        # auto → dynamic Workflow; off → never
@@ -93,6 +95,7 @@ effort_reviewer: high
 
 - **`interview_depth`** — `easy | medium | hard`. The plugin-wide default for the **Q&A skills'** depth dial (`specify` / `clarify` / `design`), which governs how much each skill decides on its own vs. interrogates you (question volume, autonomy, which ideation analyses run, per-diagram confirm vs. proceed). It only **pre-selects** the recommended option in each skill's opening depth question — the user can still override per run, or pass `--depth=` to skip the question. It does **not** affect AC-completeness (that's a floor at every level). For `interview`, the same setting is a question ceiling without an opening selector; risk/research are independent (see its adaptive exception). Full semantics → `skills/_shared/interview-depth.md`.
 - **`artifact_language`** — `en | uk` (any language tag; default `en`). The language **pipeline documents** are written in — read by **every artifact-writing skill** (spec, SAD, ADRs, sequences, data-model, contracts, tasks, test plan, review/fix records, changelog, roadmap, CONTEXT.md). Only **prose** switches (paragraphs, table cells, diagram labels, the prose fields of `tasks.json` / `openapi.yaml`); **structure stays English** — section headings verbatim from the template, frontmatter keys+values, verdict literals, tracker states, Mermaid keywords, machine fields. Precedence when editing: an existing file's language wins over the setting, a new file matches its feature-folder neighbours, never retro-translate. Full rule + the never-translate token list → `skills/_shared/artifact-language.md`.
+- **`conversation_language`** — `auto | en | uk` (any language tag; default `auto`). The language the skills **talk to you in** — read by **every skill**: each `AskUserQuestion` question, option and description (and the numbered plain-text form on Codex CLI / Cursor), status lines, refusals, retold agent reports, and the bullets of the stage handoff. A language tag wins over everything, including the host's own response-language instruction. `auto` — and a missing key or an unreadable file — follows the host's response-language setting (Claude Code: `language`), and English when the host sets none. Never inferred from what you type, from `artifact_language`, or from documents on disk. Verbatim in every language: the handoff headings, `/sdd:…` commands, paths, identifiers, the `(Recommended)` marker. Independent of `artifact_language` — Ukrainian documents with an English conversation is a valid pair. Resolved once per run; a change applies from the next run. Full rule → `skills/_shared/ask-style.md` §Language.
 - **`tdd`** — when false, RED is skipped and the engine writes code directly (warns; you lose the safety net).
 - **`team_mode` / `workflow_mode`** — feed the `implement` decision tree. `team_mode` wins when both could apply. Both need Claude Code (`TeamCreate` / `Workflow`); on Codex CLI and Cursor they degrade to sequential → `skills/_shared/tool-adapters.md`.
 - **`max_parallel_agents`** — fan-out cap for team/workflow modes. `1` forces sequential.
@@ -120,6 +123,12 @@ the plugin has never heard of. So:
 - **Write each value in its documented form** — bare `off`, not `"off"`; bare `3`, not `"3"`. The
   template above is the reference spelling; a re-quoted value reads as a different setting on the
   next diff.
+- **A confirmed key the file doesn't have yet** (a file created before this plugin version added
+  the key — e.g. `conversation_language`) is **inserted next to its template neighbour**: right
+  after the key that precedes it in the template above (`conversation_language` goes after
+  `artifact_language`), as the template's whole line, inline comment included. If that neighbour
+  is gone too, insert it at the end of the frontmatter, still with the comment. Show it as
+  `(absent) → new`. Never regenerate the file to get a new key.
 - **Show `old → new`** for every key you touch, and separately name anything that was **derived
   rather than asked** (a host clamp, an autodetect left empty) — a value the user didn't choose
   must never appear as if they had.

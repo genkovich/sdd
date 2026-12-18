@@ -6,12 +6,13 @@ agents: []
 description: >
   Use to create and tune the per-project settings file `.claude/sdd.local.md` — the one place that
   decides how deeply the pipeline interviews you, which model tier its judgment agents run at, how
-  strict the TDD gates are, how tasks execute and commit, and what language your documents are
-  written in. Triggers on "config", "settings", "configure sdd", "tune the pipeline", "change the
-  judgment model", "set the interview depth", "write documents in Ukrainian", "/sdd:config",
-  "налаштування", "налаштуй sdd", "зміни модель", "глибина опитування", "мова документів".
+  strict the TDD gates are, how tasks execute and commit, what language your documents are written
+  in, and what language the skills talk to you in. Triggers on "config", "settings", "configure
+  sdd", "tune the pipeline", "change the judgment model", "set the interview depth", "write
+  documents in Ukrainian", "talk to me in English", "/sdd:config", "налаштування", "налаштуй sdd",
+  "зміни модель", "глибина опитування", "мова документів", "мова розмови".
   Creates the file with documented defaults FIRST (so you have a working config before answering
-  anything), reads what already differs from the defaults, then asks six grouped questions and
+  anything), reads what already differs from the defaults, then asks seven grouped questions and
   patches only the keys you confirm — preserving your comments, key order and unknown keys.
   Never touches the pipeline's artifacts; the settings file is gitignored, only the .gitignore
   patch is committed.
@@ -66,18 +67,24 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
    silently, and contradictory traces are reported as contradictory. Signals + the always-confirm
    rule → [`./references/detection.md`](./references/detection.md).
 
-5. **Ask the six grouped questions in three `AskUserQuestion` calls.** Questions are grouped by
-   **decision**, not by key — a person tunes «how strict are the gates», not `gate_vet`. The six:
+5. **Ask the seven grouped questions in three `AskUserQuestion` calls.** Questions are grouped by
+   **decision**, not by key — a person tunes «how strict are the gates», not `gate_vet`. The seven:
    host confirmation · model tier · strictness and gates · execution and commits · interview depth ·
-   document language. Together they cover **21 of the 25 keys**. The four `cmd_*` keys are **not
-   asked**: empty means the detection cascade reads the repo's own Makefile / package scripts /
-   manifests, which is the better answer than a pinned command that rots. Verbatim wording, the
-   options, and the question → keys map → [`./references/interview.md`](./references/interview.md).
+   document language · conversation language. Together they cover **22 of the 26 keys**. The four
+   `cmd_*` keys are **not asked**: empty means the detection cascade reads the repo's own Makefile /
+   package scripts / manifests, which is the better answer than a pinned command that rots. The
+   wording (rendered in the conversation language — [`../_shared/ask-style.md`](../_shared/ask-style.md)
+   §Language), the options, and the question → keys map → [`./references/interview.md`](./references/interview.md).
+   A new `conversation_language` answer applies from the next run; this run keeps the language it
+   started in.
    Model tier is asked **directly** rather than probed, because the session cannot enumerate the
    models an account actually has.
 
 6. **Write the confirmed keys, key by key.** Patch only the lines whose values were confirmed;
-   preserve comments, key order and unknown keys exactly. Print a `old → new` line per changed key,
+   preserve comments, key order and unknown keys exactly. A confirmed key the file doesn't have yet
+   (a file created before the key existed) is inserted next to its template neighbour with the
+   template's comment, per [`../_shared/settings-file.md`](../_shared/settings-file.md) §Editing an
+   existing file. Print a `old → new` line per changed key,
    and **separately** list what was **derived rather than asked** — a non-Claude host clamping
    `team_mode: false` / `workflow_mode: off` / `max_parallel_agents: 1` (`TeamCreate` and `Workflow`
    exist only in Claude Code), and the `cmd_*` keys left empty for autodetect. A value the user did
@@ -126,7 +133,7 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 
 - [`../_shared/settings-file.md`](../_shared/settings-file.md) — the canonical template, procedure and key semantics.
 - [`./references/detection.md`](./references/detection.md) — host signals, ranked, and the always-confirm rule.
-- [`./references/interview.md`](./references/interview.md) — the six questions verbatim + the question → keys map.
+- [`./references/interview.md`](./references/interview.md) — the seven questions (the content contract, rendered in the conversation language) + the question → keys map.
 - [`../_shared/ask-style.md`](../_shared/ask-style.md) — how every question is phrased.
 - [`../_shared/tool-adapters.md`](../_shared/tool-adapters.md) — what each Claude mechanism maps to under Codex CLI / Cursor.
 - [`../_shared/agent-roster.md`](../_shared/agent-roster.md) — what the model tier actually changes.

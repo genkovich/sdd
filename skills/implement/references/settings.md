@@ -23,11 +23,14 @@ jump-straight-to-implement path, not the usual one.
 | Git | `auto_commit`, `branch_strategy` | commit granularity; feature branch vs. current |
 | Dispatch | `model_test_author`, `model_implementer`, `model_reviewer`, `effort_test_author`, `effort_implementer`, `effort_reviewer`, `judgment_model` | the model + effort each spawned agent runs at |
 
-**Not engine keys, read elsewhere:** `interview_depth` (the Q&A skills' depth dial) and
+**Not engine keys, read elsewhere:** `interview_depth` (the Q&A skills' depth dial),
 `artifact_language` (the prose language of every pipeline document —
-[`../../_shared/artifact-language.md`](../../_shared/artifact-language.md)). The engine neither
-reads nor writes them; they live in the same file because it is one per-project settings file, not
-an implement-only one.
+[`../../_shared/artifact-language.md`](../../_shared/artifact-language.md)) and
+`conversation_language` (the language every skill talks to the person in —
+[`../../_shared/ask-style.md`](../../_shared/ask-style.md) §Language). The engine never writes
+them and never lets them steer execution; `implement`, like every skill, reads
+`conversation_language` only for what it says to the person (banner, status, handoff). They live
+in the same file because it is one per-project settings file, not an implement-only one.
 
 ## Model + effort at dispatch
 

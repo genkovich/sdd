@@ -3,8 +3,10 @@
 > **Reference-only.** Not a skill. Every artifact-writing skill reads this for the one rule of
 > the `artifact_language` key in `.claude/sdd.local.md` (defined in
 > [`settings-file.md`](./settings-file.md), default `en`):
-> **prose switches language, structure stays English.** Conversation language (questions +
-> option text) is a separate concern → [`ask-style.md`](./ask-style.md).
+> **prose switches language, structure stays English.** The language skills *talk* in (questions,
+> options, status, handoffs) is a separate key, `conversation_language` →
+> [`ask-style.md`](./ask-style.md) §Language. The two keys never read each other: a document's
+> language never sets the conversation's, and the conversation's never sets a document's.
 
 ## The rule
 
@@ -49,8 +51,10 @@ key's scope entirely.
 
 ## Agent reports
 
-A skill dispatching a report-writing subagent carries the language in the **dispatch prompt** — e.g.
-«Write your report's prose in Ukrainian; keep identifiers, file paths and verdict literals as-is.»
+A skill dispatching a report-writing subagent carries the language in the **dispatch prompt** — e.g.,
+for `artifact_language: uk`: «Write your report's prose in Ukrainian; keep identifiers, file paths
+and verdict literals as-is.» When the skill retells that report to the person, the retelling is in
+the conversation language, not the report's.
 The skill's own pass is the backstop; `agents/*.md` stay language-neutral.
 
 ## Template comments

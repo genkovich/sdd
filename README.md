@@ -278,6 +278,31 @@ Grouped the way `/sdd:config` asks about them — one answer per group, several 
 | **Execution & commits** | `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `auto_commit`, `branch_strategy` | `false` / `auto` / `3` / `worktree` / `per_task` / `feature` | sequential vs. agent team vs. dynamic workflow, how wide it fans out, and how finely the work commits (every document stage also commits its own documents, one commit per document; `auto_commit: off` turns that off too). `team_mode` / `workflow_mode` need Claude Code — on Codex CLI and Cursor they clamp to sequential |
 | **Commands** *(never asked)* | `cmd_test_unit`, `cmd_test_integration`, `cmd_lint`, `cmd_vet` | `""` | empty means autodetect, which beats a pinned command that goes stale. Fill one only for a repo the cascade can't read |
 
+### Languages — what you read vs. what the skills say
+
+Two keys, and neither ever reads the other:
+
+| Key | Decides | Default | How it resolves |
+|---|---|---|---|
+| `artifact_language` | the prose of every pipeline document — spec, SAD, ADRs, tasks, reviews, changelog | `en` | the key; an existing file keeps its language and a new one follows its feature-folder neighbours. Headings, frontmatter and machine tokens stay English |
+| `conversation_language` | everything a skill says to you — questions, options, status lines, refusals, handoff bullets | `auto` | a language tag (`en`, `uk`, …) wins, even over your tool's own language setting → `auto` follows that setting (Claude Code: `language`) → English |
+
+The conversation language is never guessed from what you type, from pasted text or from documents
+on disk. Commands (`/sdd:…`), paths, keys and the handoff headings (`What I did` /
+`Review before continuing` / `Run next`) stay verbatim in every language. Typical setups:
+
+- **One language everywhere** — set your tool's language and leave `conversation_language: auto`.
+- **This project in English, whatever your tool says** — `conversation_language: en`.
+- **English conversation, Ukrainian documents** — `conversation_language: en` + `artifact_language: uk`.
+
+`/sdd:config` asks about both (its last two questions); a new conversation language applies from
+the next skill run. On a host with no response-language setting, `auto` means English. The rule
+sits at the top of every `SKILL.md` because a model settles its reply language with its first words,
+before it opens any other file.
+One line can still slip: a skill's very first status line («reading the settings…») may come
+before it has read the key, in your tool's or your typed language; everything after it — every
+question, option and the handoff — follows the key.
+
 Command detection (for `implement`'s gate) is a stack-agnostic cascade: settings override →
 Makefile → `package.json` scripts → language manifests → Docker probe for integration.
 

@@ -34,5 +34,8 @@ can only be checked live. The headless half is `evals/run.sh glossary-conversati
 | 9 | none | key absent | `/sdd:config`, answer Q7 «Ukrainian» | `conversation_language: uk` inserted right after `artifact_language`, with the template's inline comment, shown as `(absent) → uk`; the rest of **this** run stays English (the change applies from the next run); no other line of the file changed |
 
 A FAIL in case 1 or 2 is the original bug. A FAIL in case 7 means the host instruction beat the
-project key. Check the wording in `skills/_shared/ask-style.md` §Language and the comment on the
-`conversation_language` line: in headless runs the comment was the lever that decided it.
+project key. Look at the run's **first words**: a model picks its language before it opens any
+file, so only text already in context at that point can steer it — the skill's own `SKILL.md`.
+Check that the skill carries the «Language — settle it before your first word» block; the shared
+rule in `skills/_shared/ask-style.md` §Language and the settings-line comment arrive too late on
+their own (headless, Sonnet: 0 of 2 without the block, 2 of 2 with it).

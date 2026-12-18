@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# SDD installer for Codex CLI and Cursor (Claude Code installs natively via /plugin).
+# SDD installer for Codex CLI, Cursor and GitHub Copilot CLI (Claude Code installs natively
+# via /plugin; Copilot CLI can also install the plugin itself — see README).
 #
-# SKILL.md is the open Agent Skills format, so both tools run the repo's skills unchanged.
+# SKILL.md is the open Agent Skills format, so every target runs the repo's skills unchanged.
 # The script copies the skills/ + agents/ subtree VERBATIM under <skills-root>/sdd/ (the
 # relative cross-links between skills, _shared/ and agents/ keep resolving by construction),
 # prefixes every skill name with `sdd-` (the bare review/design/api would collide with
@@ -9,11 +10,12 @@
 # How each Claude-specific mechanism maps: skills/_shared/tool-adapters.md.
 #
 # Usage:
-#   install.sh <codex|cursor|claude> [--global] [--prefix DIR] [--ref REF] [--src DIR] [--uninstall]
+#   install.sh <codex|cursor|copilot|claude> [--global] [--prefix DIR] [--ref REF] [--src DIR] [--uninstall]
 #
-#   codex | cursor   target tool (claude just prints the native /plugin commands)
+#   codex | cursor | copilot   target tool (claude just prints the native /plugin commands)
 #   --tool TOOL      the same target tool, named form — `--tool codex` == `codex`
 #   --global         install under $HOME instead of the current directory
+#                    (copilot: the personal dirs under $COPILOT_HOME, default ~/.copilot)
 #   --prefix DIR     install under DIR (overrides --global and $PWD; mainly for testing)
 #   --ref REF        git ref of genkovich/sdd to download (default: main)
 #   --src DIR        install from a local checkout instead of downloading
@@ -31,7 +33,7 @@ warn() { printf 'warning: %s\n' "$*" >&2; }
 die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-  sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 TOOL=""
@@ -43,12 +45,12 @@ UNINSTALL=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    codex|cursor|claude) TOOL="$1" ;;
+    codex|cursor|copilot|claude) TOOL="$1" ;;
     --tool)
       shift
-      case "${1:?--tool needs codex|cursor|claude}" in
-        codex|cursor|claude) TOOL="$1" ;;
-        *) usage; die "--tool must be codex, cursor or claude (got: $1)" ;;
+      case "${1:?--tool needs codex|cursor|copilot|claude}" in
+        codex|cursor|copilot|claude) TOOL="$1" ;;
+        *) usage; die "--tool must be codex, cursor, copilot or claude (got: $1)" ;;
       esac
       ;;
     --global)    GLOBAL=1 ;;
@@ -62,7 +64,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-[ -n "$TOOL" ] || { usage; die "missing target tool: codex | cursor | claude"; }
+[ -n "$TOOL" ] || { usage; die "missing target tool: codex | cursor | copilot | claude"; }
 
 if [ "$TOOL" = "claude" ]; then
   cat <<'EOF'
@@ -81,6 +83,16 @@ fi
 case "$TOOL" in
   codex)  SKILLS_ROOT="$PREFIX/.agents/skills"; AGENTS_DIR="$PREFIX/.codex/agents" ;;
   cursor) SKILLS_ROOT="$PREFIX/.cursor/skills"; AGENTS_DIR="$PREFIX/.cursor/agents" ;;
+  copilot)
+    # A project reads .github/{skills,agents}; the personal dirs are $COPILOT_HOME/{skills,agents}
+    # (default ~/.copilot), so --global here is not a dot-dir of $HOME itself. --prefix still wins
+    # over --global, as for the other targets.
+    if [ "$GLOBAL" = 1 ] && [ "$PREFIX" = "$HOME" ]; then
+      SKILLS_ROOT="${COPILOT_HOME:-$HOME/.copilot}/skills"; AGENTS_DIR="${COPILOT_HOME:-$HOME/.copilot}/agents"
+    else
+      SKILLS_ROOT="$PREFIX/.github/skills"; AGENTS_DIR="$PREFIX/.github/agents"
+    fi
+    ;;
 esac
 
 # --- idempotent clean (also the uninstall path) ------------------------------------------
@@ -129,6 +141,15 @@ if [ "$TOOL" = "codex" ] && [ -f "$HOME/.codex/config.toml" ] \
    && grep -q 'plugins."sdd@' "$HOME/.codex/config.toml" 2>/dev/null; then
   warn "a marketplace install of sdd is already registered in ~/.codex/config.toml — adding the script install too will list each skill twice (\$specify AND \$sdd-specify); pick one path (see README), or remove the marketplace plugin"
 fi
+# Copilot CLI reads its own project/personal skill dirs AND .agents/skills/ (where the codex
+# target writes), so a Copilot plugin install (`copilot plugin install sdd@sdd`, unprefixed
+# /sdd:specify) plus either script install doubles Copilot's list. Two script installs do not:
+# Copilot keeps one skill per name.
+copilot_home="${COPILOT_HOME:-$HOME/.copilot}"
+if { [ "$TOOL" = "copilot" ] || [ "$TOOL" = "codex" ]; } \
+   && ls -d "$copilot_home"/installed-plugins/*/sdd >/dev/null 2>&1; then
+  warn "a Copilot CLI plugin install of sdd is already present in $copilot_home/installed-plugins — adding the script install too makes Copilot list each skill twice (/sdd:specify AND sdd-specify); pick one path (see README), or run: copilot plugin uninstall sdd@sdd"
+fi
 
 # --- copy the subtree verbatim: <skills-root>/sdd/{skills,agents} ------------------------
 mkdir -p "$SKILLS_ROOT/sdd"
@@ -163,6 +184,20 @@ if [ "$TOOL" = "cursor" ]; then
     # rewrite two frontmatter lines only: the name (prefix) and the model (host-agnostic)
     sed -e "1,/^---\$/ s/^name: ${n}\$/name: sdd-${n}/" \
         -e "1,/^---\$/ s/^model: .*/model: inherit/" \
+        "$agent_md" > "$out"
+    grep -q "^name: sdd-${n}\$" "$out" \
+      || die "agent rewrite failed for $agent_md (expected the exact line 'name: ${n}')"
+    n_agents=$((n_agents + 1))
+  done
+elif [ "$TOOL" = "copilot" ]; then
+  for agent_md in "$SRC"/agents/*.md; do
+    n="$(basename "$agent_md" .md)"
+    out="$AGENTS_DIR/sdd-${n}.agent.md"
+    # Frontmatter only: prefix the name; drop model (a Claude tier name, not a Copilot model id —
+    # without it the agent runs on the session model) and effort/color (Copilot ignores both with
+    # an "unknown field" warning). The tools line stays: Copilot maps Read/Grep/Glob/Bash/… itself.
+    sed -e "1,/^---\$/ s/^name: ${n}\$/name: sdd-${n}/" \
+        -e "1,/^---\$/ {/^model: /d; /^effort: /d; /^color: /d;}" \
         "$agent_md" > "$out"
     grep -q "^name: sdd-${n}\$" "$out" \
       || die "agent rewrite failed for $agent_md (expected the exact line 'name: ${n}')"
@@ -234,9 +269,9 @@ fi
 INSTALL_DONE=1
 
 # --- project settings file -----------------------------------------------------------------
-# Codex CLI and Cursor install into the PROJECT directory, so the installer is standing in the
-# repo the pipeline will run against — it can put .claude/sdd.local.md there and be done, which
-# is what makes the settings deterministic without a host hook (Claude Code has no
+# Codex CLI, Cursor and Copilot CLI install into the PROJECT directory, so the installer is
+# standing in the repo the pipeline will run against — it can put .claude/sdd.local.md there and
+# be done, which is what makes the settings deterministic without a host hook (Claude Code has no
 # "plugin installed" event, SessionStart would fire in every repo, and Codex has no hooks at all;
 # the six creating skills cover the Claude path in pure markdown).
 # Skipped for --global: $HOME is not a project, and a settings file there configures nothing.
@@ -264,7 +299,7 @@ if [ "$PREFIX" != "$HOME" ]; then
       {
         printf -- '---\n%s\n---\n\n' "$fm"
         # shellcheck disable=SC2016  # `$sdd-config` is literal prose, not an expansion
-        printf '# SDD settings\n\nPer-project, per-developer, gitignored. Run `sdd-config` (Cursor) / `$sdd-config` (Codex)\nto change a value — it patches keys in place and keeps your comments.\n\n'
+        printf '# SDD settings\n\nPer-project, per-developer, gitignored. Run `sdd-config` from the `/` menu (Cursor, Copilot CLI)\n/ `$sdd-config` (Codex) to change a value — it patches keys in place and keeps your comments.\n\n'
         printf '%s\n' "$body"
       } > "$settings_file" && SETTINGS_NOTE="created with documented defaults, ${TOOL}-clamped parallelism"
     fi
@@ -292,6 +327,7 @@ fi
 case "$TOOL" in
   codex)  log "  invoke  → type \$sdd-… in codex, e.g. \$sdd-specify <slug>" ;;
   cursor) log "  invoke  → type / in the chat and pick sdd-…, e.g. sdd-specify" ;;
+  copilot) log "  invoke  → type / in copilot and pick sdd-…, e.g. sdd-specify" ;;
 esac
 if [ -n "$SETTINGS_NOTE" ]; then
   log "  config  → $PREFIX/.claude/sdd.local.md  (${SETTINGS_NOTE})"

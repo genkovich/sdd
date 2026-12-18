@@ -45,7 +45,7 @@ jobs:
         with:
           python-version: "3.x"   # tomllib needs 3.11+; macos system python can be older
 
-      - name: Smoke-install codex + cursor (install → assert → re-run → uninstall)
+      - name: Smoke-install codex + cursor + copilot (install → assert → re-run → uninstall)
         shell: bash
         run: |
           set -x
@@ -54,12 +54,13 @@ jobs:
           n_skills=$(find skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -dc '0-9')
           n_agents=$(find agents -maxdepth 1 -name '*.md' | wc -l | tr -dc '0-9')
           test "$n_skills" -ge 16 && test "$n_agents" -ge 9
-          for tool in codex cursor; do
+          for tool in codex cursor copilot; do
             prefix=$(mktemp -d)
             ./install.sh "$tool" --src . --prefix "$prefix"
             case "$tool" in
-              codex)  skills="$prefix/.agents/skills"; agents="$prefix/.codex/agents" ;;
-              cursor) skills="$prefix/.cursor/skills"; agents="$prefix/.cursor/agents" ;;
+              codex)   skills="$prefix/.agents/skills"; agents="$prefix/.codex/agents" ;;
+              cursor)  skills="$prefix/.cursor/skills"; agents="$prefix/.cursor/agents" ;;
+              copilot) skills="$prefix/.github/skills"; agents="$prefix/.github/agents" ;;
             esac
             # the subtree is verbatim: skills renamed sdd-*, _shared + agents docs intact
             grep -q '^name: sdd-specify$' "$skills/sdd/skills/specify/SKILL.md"
@@ -81,6 +82,16 @@ jobs:
               assert d["sandbox_mode"] == want, (f.name, d["sandbox_mode"])
           print(f"{len(files)} agent TOMLs OK")
           EOF
+            elif [ "$tool" = copilot ]; then
+              # <name>.agent.md; model/effort/color dropped (Copilot warns on effort/color, and a
+              # Claude tier name is not a Copilot model id); the tools line is kept
+              grep -q '^name: sdd-reviewer$' "$agents/sdd-reviewer.agent.md"
+              grep -q '^tools: ' "$agents/sdd-reviewer.agent.md"
+              if grep -qE '^(model|effort|color):' "$agents"/sdd-*.agent.md; then
+                echo "FAIL: copilot agent kept model/effort/color"; exit 1
+              fi
+              test "$(ls "$agents"/sdd-*.agent.md | wc -l | tr -dc '0-9')" -eq "$n_agents"
+              grep -q '(copilot)' "$prefix/.claude/sdd.local.md"
             else
               grep -q '^name: sdd-reviewer$' "$agents/sdd-reviewer.md"
               grep -q '^model: inherit$' "$agents/sdd-reviewer.md"
@@ -103,3 +114,21 @@ jobs:
             test ! -e "$skills/sdd"
             if ls "$agents"/sdd-* 2>/dev/null; then echo "FAIL: agents not removed"; exit 1; fi
           done
+
+      - name: Smoke-install copilot --global (personal dirs under $COPILOT_HOME, no settings file)
+        shell: bash
+        run: |
+          set -x
+          home=$(mktemp -d)
+          HOME="$home" ./install.sh copilot --global --src .
+          grep -q '^name: sdd-specify$' "$home/.copilot/skills/sdd/skills/specify/SKILL.md"
+          test -f "$home/.copilot/agents/sdd-reviewer.agent.md"
+          test ! -e "$home/.claude"
+          test ! -e "$home/.github"
+          HOME="$home" ./install.sh copilot --global --uninstall
+          test ! -e "$home/.copilot/skills/sdd"
+          # COPILOT_HOME moves the personal dirs
+          ch=$(mktemp -d)
+          HOME="$home" COPILOT_HOME="$ch" ./install.sh copilot --global --src .
+          test -f "$ch/skills/sdd/skills/specify/SKILL.md"
+          test -f "$ch/agents/sdd-critic.agent.md"

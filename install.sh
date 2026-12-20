@@ -38,6 +38,7 @@ usage() {
 
 TOOL=""
 PREFIX=""
+PREFIX_GIVEN=0
 GLOBAL=0
 REF="main"
 SRC=""
@@ -54,7 +55,7 @@ while [ $# -gt 0 ]; do
       esac
       ;;
     --global)    GLOBAL=1 ;;
-    --prefix)    shift; PREFIX="${1:?--prefix needs a directory}" ;;
+    --prefix)    shift; PREFIX="${1:?--prefix needs a directory}"; PREFIX_GIVEN=1 ;;
     --ref)       shift; REF="${1:?--ref needs a git ref}" ;;
     --src)       shift; SRC="${1:?--src needs a directory}" ;;
     --uninstall) UNINSTALL=1 ;;
@@ -86,8 +87,8 @@ case "$TOOL" in
   copilot)
     # A project reads .github/{skills,agents}; the personal dirs are $COPILOT_HOME/{skills,agents}
     # (default ~/.copilot), so --global here is not a dot-dir of $HOME itself. --prefix still wins
-    # over --global, as for the other targets.
-    if [ "$GLOBAL" = 1 ] && [ "$PREFIX" = "$HOME" ]; then
+    # over --global, as for the other targets — even --prefix "$HOME".
+    if [ "$GLOBAL" = 1 ] && [ "$PREFIX_GIVEN" = 0 ]; then
       SKILLS_ROOT="${COPILOT_HOME:-$HOME/.copilot}/skills"; AGENTS_DIR="${COPILOT_HOME:-$HOME/.copilot}/agents"
     else
       SKILLS_ROOT="$PREFIX/.github/skills"; AGENTS_DIR="$PREFIX/.github/agents"
@@ -95,12 +96,27 @@ case "$TOOL" in
     ;;
 esac
 
+# Remove only the agent files this script generates: one per agents/<name>.md in the given trees
+# (the agents/ copy it installed, or the source on a rollback). Never a bare sdd-* glob — for
+# copilot the agents dir is the repo's shared, committed .github/agents/.
+remove_agents() {
+  local dir f n
+  for dir in "$@"; do
+    [ -d "$dir" ] || continue
+    for f in "$dir"/*.md; do
+      [ -e "$f" ] || continue
+      n="$(basename "$f" .md)"
+      rm -f "$AGENTS_DIR/sdd-$n.toml" "$AGENTS_DIR/sdd-$n.md" "$AGENTS_DIR/sdd-$n.agent.md"
+    done
+  done
+}
+
 # --- idempotent clean (also the uninstall path) ------------------------------------------
+remove_agents "$SKILLS_ROOT/sdd/agents"
 rm -rf "${SKILLS_ROOT:?}/sdd"
-rm -f "$AGENTS_DIR"/sdd-*.toml "$AGENTS_DIR"/sdd-*.md
 
 if [ "$UNINSTALL" = 1 ]; then
-  log "uninstalled sdd from $PREFIX ($TOOL)"
+  log "uninstalled sdd ($TOOL) from $SKILLS_ROOT/sdd and $AGENTS_DIR"
   exit 0
 fi
 
@@ -111,11 +127,16 @@ fi
 CLEANUP_DIR=""
 INSTALL_DONE=0
 cleanup() {
-  if [ -n "$CLEANUP_DIR" ]; then rm -rf "$CLEANUP_DIR"; fi
   if [ "$INSTALL_DONE" != 1 ]; then
+    # the agent names come from the trees, so remove the agents before the trees go
+    if [ -n "$SRC" ]; then
+      remove_agents "$SKILLS_ROOT/sdd/agents" "$SRC/agents"
+    else
+      remove_agents "$SKILLS_ROOT/sdd/agents"
+    fi
     rm -rf "${SKILLS_ROOT:?}/sdd"
-    rm -f "$AGENTS_DIR"/sdd-*.toml "$AGENTS_DIR"/sdd-*.md
   fi
+  if [ -n "$CLEANUP_DIR" ]; then rm -rf "$CLEANUP_DIR"; fi
 }
 trap cleanup EXIT
 

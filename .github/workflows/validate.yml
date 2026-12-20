@@ -53,7 +53,8 @@ jobs:
           # require touching this workflow
           n_skills=$(find skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -dc '0-9')
           n_agents=$(find agents -maxdepth 1 -name '*.md' | wc -l | tr -dc '0-9')
-          test "$n_skills" -ge 16 && test "$n_agents" -ge 9
+          test "$n_skills" -ge 16
+          test "$n_agents" -ge 9
           for tool in codex cursor copilot; do
             prefix=$(mktemp -d)
             ./install.sh "$tool" --src . --prefix "$prefix"
@@ -62,6 +63,10 @@ jobs:
               cursor)  skills="$prefix/.cursor/skills"; agents="$prefix/.cursor/agents" ;;
               copilot) skills="$prefix/.github/skills"; agents="$prefix/.github/agents" ;;
             esac
+            # a user's own sdd-* files next to ours must survive re-runs and uninstall — for
+            # copilot the agents dir is the repo's shared, committed .github/agents/
+            printf 'mine\n' > "$agents/sdd-mine.md"
+            printf 'mine\n' > "$agents/sdd-mine.agent.md"
             # the subtree is verbatim: skills renamed sdd-*, _shared + agents docs intact
             grep -q '^name: sdd-specify$' "$skills/sdd/skills/specify/SKILL.md"
             test "$(grep -rl '^name: sdd-' "$skills"/sdd/skills/*/SKILL.md | wc -l | tr -dc '0-9')" -eq "$n_skills"
@@ -90,12 +95,12 @@ jobs:
               if grep -qE '^(model|effort|color):' "$agents"/sdd-*.agent.md; then
                 echo "FAIL: copilot agent kept model/effort/color"; exit 1
               fi
-              test "$(ls "$agents"/sdd-*.agent.md | wc -l | tr -dc '0-9')" -eq "$n_agents"
+              test "$(ls "$agents"/sdd-*.agent.md | grep -vc 'sdd-mine' | tr -dc '0-9')" -eq "$n_agents"
               grep -q '(copilot)' "$prefix/.claude/sdd.local.md"
             else
               grep -q '^name: sdd-reviewer$' "$agents/sdd-reviewer.md"
               grep -q '^model: inherit$' "$agents/sdd-reviewer.md"
-              test "$(ls "$agents"/sdd-*.md | wc -l | tr -dc '0-9')" -eq "$n_agents"
+              test "$(ls "$agents"/sdd-*.md | grep -vc 'sdd-mine' | tr -dc '0-9')" -eq "$n_agents"
             fi
             # idempotency: a second run cleans first and converges to the same layout
             ./install.sh "$tool" --src . --prefix "$prefix"
@@ -112,7 +117,10 @@ jobs:
             ./install.sh "$tool" --src . --prefix "$prefix"
             ./install.sh "$tool" --prefix "$prefix" --uninstall
             test ! -e "$skills/sdd"
-            if ls "$agents"/sdd-* 2>/dev/null; then echo "FAIL: agents not removed"; exit 1; fi
+            leftover=$(find "$agents" -name 'sdd-*' ! -name 'sdd-mine.*' | wc -l | tr -dc '0-9')
+            test "$leftover" -eq 0 || { echo "FAIL: agents not removed"; exit 1; }
+            test -f "$agents/sdd-mine.md" || { echo "FAIL: a user's sdd-mine.md was deleted"; exit 1; }
+            test -f "$agents/sdd-mine.agent.md" || { echo "FAIL: a user's sdd-mine.agent.md was deleted"; exit 1; }
           done
 
       - name: Smoke-install copilot --global (personal dirs under $COPILOT_HOME, no settings file)
@@ -127,8 +135,32 @@ jobs:
           test ! -e "$home/.github"
           HOME="$home" ./install.sh copilot --global --uninstall
           test ! -e "$home/.copilot/skills/sdd"
-          # COPILOT_HOME moves the personal dirs
+          if ls "$home/.copilot/agents"/sdd-* 2>/dev/null; then echo "FAIL: agents not removed"; exit 1; fi
+          # COPILOT_HOME moves the personal dirs — and nothing lands in ~/.copilot then
           ch=$(mktemp -d)
           HOME="$home" COPILOT_HOME="$ch" ./install.sh copilot --global --src .
           test -f "$ch/skills/sdd/skills/specify/SKILL.md"
           test -f "$ch/agents/sdd-critic.agent.md"
+          test ! -e "$home/.copilot/skills/sdd"
+          if ls "$home/.copilot/agents"/sdd-* 2>/dev/null; then echo "FAIL: wrote to ~/.copilot despite COPILOT_HOME"; exit 1; fi
+          # --prefix wins over --global, even --prefix "$HOME": the project layout, not ~/.copilot
+          home2=$(mktemp -d)
+          HOME="$home2" ./install.sh copilot --global --prefix "$home2" --src .
+          test -f "$home2/.github/skills/sdd/skills/specify/SKILL.md"
+          test ! -e "$home2/.copilot"
+
+      - name: Collision warning (a Copilot plugin install + a script install)
+        shell: bash
+        run: |
+          set -x
+          # Copilot lists a plugin install and a script install side by side (specify AND
+          # sdd-specify): copilot and codex (Copilot reads .agents/skills/) warn; cursor doesn't
+          ch=$(mktemp -d)
+          mkdir -p "$ch/installed-plugins/sdd/sdd"
+          for tool in copilot codex cursor; do
+            prefix=$(mktemp -d)
+            COPILOT_HOME="$ch" ./install.sh "$tool" --src . --prefix "$prefix" 2> "$prefix.err"
+            if grep -q 'Copilot CLI plugin install of sdd' "$prefix.err"; then warned=1; else warned=0; fi
+            if [ "$tool" = cursor ]; then want=0; else want=1; fi
+            test "$warned" -eq "$want" || { echo "FAIL: $tool warned=$warned, want $want"; exit 1; }
+          done

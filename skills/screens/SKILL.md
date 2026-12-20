@@ -76,10 +76,10 @@ built screens against this manifest.
    `AskUserQuestion` per screen — Accept / Fix / Save-as-OQ / Drop; easy: derive + ledger, ask
    only where the AC↔state mapping is genuinely ambiguous).
 3. **Draw per the canon's `tool`.** `figma` → draw into the canon's `figma_file` via the Figma MCP,
-   record the node-id per state; `pencil` → `batch_design` into
-   `docs/features/<slug>/screens.pen`, record node ids; `code` → inline markdown wireframes in the
-   manifest. **Degrade, don't block**: the tool's MCP unavailable in this session → fall back to
-   `code` mode and name the degradation in the manifest §Source + the handoff
+   record the node-id per state; `pencil` → `execute` into `docs/features/<slug>/screens.pen`,
+   record node ids, then `save`; `code` → inline markdown wireframes in the manifest. **Degrade,
+   don't block**: the tool's MCP unavailable in this session → fall back to `code` mode and name
+   the degradation in the manifest §Source + the handoff
    (→ [`../_shared/tool-adapters.md`](../_shared/tool-adapters.md)).
 4. **Write the manifest per screen.** At the first screen, bootstrap
    [`./templates/screens.md`](./templates/screens.md) → `docs/features/<slug>/screens.md`
@@ -98,8 +98,9 @@ built screens against this manifest.
 6. **Commit + handoff.** On a passing self-check, **commit per
    [`../_shared/write-and-commit.md`](../_shared/write-and-commit.md)** — one commit for
    `screens.md` (`screens: <slug> screens.md`) and, on `pencil`, one for `screens.pen`
-   (`screens: <slug> screens.pen`) only when `git status` shows it changed (the Pencil app persists
-   only on the user's Cmd+S — an unsaved `.pen` is named in the handoff, not committed); Figma lives
+   (`screens: <slug> screens.pen`) only when `git status` shows it changed (the Pencil app holds
+   edits in memory until the MCP's `save` tool or the user's Cmd+S — an unsaved `.pen` is named in
+   the handoff, not committed); Figma lives
    outside the repo, nothing to commit. An unresolved item means no commits. Then emit the
    **stage-handoff block** per [`../_shared/handoff.md`](../_shared/handoff.md)
    — *What I did* (tool used or the degradation, «self-check: 4/4 pass», the commit SHAs) + *Review*

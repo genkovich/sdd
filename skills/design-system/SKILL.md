@@ -87,17 +87,18 @@ Whoever owns the product's look (designer / frontend lead / the solo maintainer)
       `subagent_type: "sdd:pen-keeper"` (no fallback: without the Pencil MCP this step degrades
       to `code` mode per [`../_shared/tool-adapters.md`](../_shared/tool-adapters.md)) — with the
       canon path, `pen_file`, and the token source files. It re-checks the active document, seeds
-      the variables (light + dark), ensures the foundations frame, and returns a reconcile report.
-   d. **Persist.** Relay the report's user actions — always «**Cmd+S in Pencil**»: the app holds
-      changes in memory and the MCP cannot save; confirm the file on disk actually changed
-      (size/mtime) before calling the canon done.
+      the variables (light + dark), ensures the foundations frame, saves through the MCP's `save`
+      tool, and returns a reconcile report.
+   d. **Persist.** Confirm the file on disk actually changed (size/mtime) before calling the
+      canon done. The report says the save did not reach disk → relay «**Cmd+S in Pencil**» (the
+      app holds changes in memory until saved) and check again.
 6. **Structural self-check** — per [`../_shared/self-check.md`](../_shared/self-check.md): re-read
    the file from disk and verify **5 items**: (1) `tool` ∈ {figma, pencil, code}; (2) the tool ↔
    file fields agree — `figma` ⇒ `figma_file` non-empty, `pencil` ⇒ `pen_file` non-empty, `code` ⇒
    both `""`; (3) every inventory row carries a source anchor (`file:line` or node/URL); (4) no
    `<placeholder>` stubs survive; (5) `tool: pencil` ⇒ the `pen_file` exists on disk and is larger
-   than the empty stub (step 5 ran and the user saved). Fix + re-check ≤2 cycles; surface anything
-   unresolved.
+   than the empty stub (step 5 ran and the document was saved). Fix + re-check ≤2 cycles; surface
+   anything unresolved.
 7. **Commit + handoff.** On a passing self-check, **commit per
    [`../_shared/write-and-commit.md`](../_shared/write-and-commit.md)** — one commit for
    `docs/design-system.md` (`design-system: <tool> canon design-system.md`) and, on pencil, a
@@ -114,8 +115,8 @@ Whoever owns the product's look (designer / frontend lead / the solo maintainer)
   a token source, and an inventory whose every row cites its source.
 - The tool ↔ `figma_file`/`pen_file` fields are consistent; the file is committed (team-wide canon,
   not a local setting).
-- `tool: pencil` ⇒ the `.pen` library exists on disk, holds the seeded token variables, and the
-  user has saved it (the canon never points at a file that was never created).
+- `tool: pencil` ⇒ the `.pen` library exists on disk, holds the seeded token variables, and has
+  been saved (the canon never points at a file that was never created).
 
 ## Anti-patterns
 
@@ -133,8 +134,8 @@ Whoever owns the product's look (designer / frontend lead / the solo maintainer)
   pointer — downstream `screens` opens nothing and silently degrades.
 - **Writing into whatever document is open.** The Pencil MCP targets the ACTIVE document and
   ignores `filePath` — skipping the `get_app_state` identity check pollutes a foreign file.
-- **Assuming the MCP saved to disk.** It edits in-memory; only the user's Cmd+S persists. Verify
-  the file changed before committing.
+- **Assuming the edits reached disk.** The app holds them in memory until the MCP's `save` tool or
+  the user's Cmd+S. Verify the file changed before committing.
 
 ## References & template
 

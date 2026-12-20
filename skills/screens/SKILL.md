@@ -76,10 +76,14 @@ built screens against this manifest.
    `AskUserQuestion` per screen — Accept / Fix / Save-as-OQ / Drop; easy: derive + ledger, ask
    only where the AC↔state mapping is genuinely ambiguous).
 3. **Draw per the canon's `tool`.** `figma` → draw into the canon's `figma_file` via the Figma MCP,
-   record the node-id per state; `pencil` → `execute` into `docs/features/<slug>/screens.pen`,
-   record node ids, then `save`; `code` → inline markdown wireframes in the manifest. **Degrade,
-   don't block**: the tool's MCP unavailable in this session → fall back to `code` mode and name
-   the degradation in the manifest §Source + the handoff
+   record the node-id per state; `pencil` → `docs/features/<slug>/screens.pen` (absent → write
+   the minimal stub `{"version": "2.17", "children": []}`). The Pencil MCP writes into the app's
+   **active** document, so before the first `execute` verify via `get_app_state` that the active
+   canvas IS that file; mismatch → ask the user to open it (macOS: `open -a Pen <path>`) and
+   re-check — **never draw into a foreign document**. Then `execute` with that URI, record node
+   ids, and `save`; `code` → inline markdown wireframes in the manifest. **Degrade, don't block**:
+   the tool's MCP unavailable in this session → fall back to `code` mode and name the degradation
+   in the manifest §Source + the handoff
    (→ [`../_shared/tool-adapters.md`](../_shared/tool-adapters.md)).
 4. **Write the manifest per screen.** At the first screen, bootstrap
    [`./templates/screens.md`](./templates/screens.md) → `docs/features/<slug>/screens.md`

@@ -64,7 +64,7 @@ copilot plugin install sdd@sdd
 ```
 
 The commands and agents keep their Claude Code names: `/sdd:specify <slug>`, agents `sdd:<name>`.
-To update to a new release: `copilot plugin update sdd@sdd`.
+To update to a new release: `copilot plugin update sdd@sdd`, then start a new session.
 Alternative for one project, without the plugin: the script installs into `.github/skills/` +
 `.github/agents/` (`--global` → `~/.copilot/`); then type `/` and pick `sdd-specify`:
 
@@ -77,9 +77,9 @@ curl -fsSL https://raw.githubusercontent.com/genkovich/sdd/main/install.sh | bas
 and `sdd-specify`). The Codex script counts as a script here: Copilot reads its `.agents/skills/`
 too. Undo: `copilot plugin uninstall sdd@sdd` (plugin) or `install.sh copilot --uninstall`
 (script). Copilot fits only 15,000 characters of skill descriptions into its prompt and warns
-`skills exceeded the … skill prompt budget`: a typed `/sdd:…` command still loads its skill in
-full, but Copilot picking a skill on its own is less reliable — `SKILL_CHAR_BUDGET=60000` in the
-environment fits them all.
+`skills exceeded the … skill prompt budget`. A typed `/sdd:…` command still runs the whole skill
+(checked on `specify`, one of the trimmed ones), but Copilot picking a skill on its own is less
+reliable — `SKILL_CHAR_BUDGET=60000` in the environment fits them all.
 
 **Codex CLI** — `cd` into your project first (installs into `.agents/skills/` + `.codex/agents/`
 of the current directory; `--global` for `~`, `--prefix DIR` for an arbitrary directory):

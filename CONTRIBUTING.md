@@ -24,8 +24,9 @@ frontmatter and a system prompt that instructs them to read upstream artifacts d
 agent pins the **role-fit tier alias** per
 [`skills/_shared/agent-roster.md`](./skills/_shared/agent-roster.md) — `haiku` for scan, `sonnet`
 for execution, `opus` for judgment — overridable at dispatch (the `judgment_model` switch, the
-`model_<role>` keys, env). `install.sh` rewrites the generated Codex / Cursor agent copies to
-`model: inherit`.
+`model_<role>` keys, env). `install.sh` rewrites the generated Cursor agent copies to
+`model: inherit` and drops `model:` from the Copilot ones (they run on the session model); the
+generated Codex TOML carries no model at all.
 
 ## Before you open a PR
 

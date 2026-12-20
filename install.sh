@@ -216,10 +216,39 @@ elif [ "$TOOL" = "copilot" ]; then
     out="$AGENTS_DIR/sdd-${n}.agent.md"
     # Frontmatter only: prefix the name; drop model (a Claude tier name, not a Copilot model id —
     # without it the agent runs on the session model) and effort/color (Copilot ignores both with
-    # an "unknown field" warning). The tools line stays: Copilot maps Read/Grep/Glob/Bash/… itself.
+    # an "unknown field" warning). Copilot maps Read/Grep/Glob/Bash/… in `tools:` itself, but not
+    # Claude's MCP names (`mcp__<server>__<tool>`): an agent listing those gets no MCP tool at all.
+    # Copilot 1.0.129 opened a server's tools for `<server>/*` (and `<server>/<tool>`), not for the
+    # bare `<server>`. So each `mcp__<server>__<tool>` entry becomes `<server>/*` (deduplicated,
+    # order kept). That works when the server is named the same in Copilot as in Claude Code.
     sed -e "1,/^---\$/ s/^name: ${n}\$/name: sdd-${n}/" \
         -e "1,/^---\$/ {/^model: /d; /^effort: /d; /^color: /d;}" \
-        "$agent_md" > "$out"
+        "$agent_md" \
+      | awk '
+          NR == 1 && $0 == "---" { fm = 1; print; next }
+          fm && $0 == "---" { fm = 0; print; next }
+          fm && /^tools:/ && /mcp__/ {
+            n = split(substr($0, 7), items, ",")
+            line = ""
+            for (i = 1; i <= n; i++) {
+              t = items[i]
+              sub(/^[ \t]+/, "", t)
+              sub(/[ \t]+$/, "", t)
+              if (t == "") continue
+              if (substr(t, 1, 5) == "mcp__") {
+                s = substr(t, 6)
+                j = index(s, "__")
+                if (j > 1) t = substr(s, 1, j - 1) "/*"
+              }
+              if (t in seen) continue
+              seen[t] = 1
+              line = line (line == "" ? "" : ", ") t
+            }
+            print "tools: " line
+            next
+          }
+          { print }
+        ' > "$out"
     grep -q "^name: sdd-${n}\$" "$out" \
       || die "agent rewrite failed for $agent_md (expected the exact line 'name: ${n}')"
     n_agents=$((n_agents + 1))

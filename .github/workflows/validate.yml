@@ -89,12 +89,27 @@ jobs:
           EOF
             elif [ "$tool" = copilot ]; then
               # <name>.agent.md; model/effort/color dropped (Copilot warns on effort/color, and a
-              # Claude tier name is not a Copilot model id); the tools line is kept
+              # Claude tier name is not a Copilot model id); the tools line is kept, except that
+              # Claude MCP names (mcp__<server>__<tool>) become <server>/* — Copilot gives an agent
+              # no MCP tool for the Claude names, nor for a bare <server>
               grep -q '^name: sdd-reviewer$' "$agents/sdd-reviewer.agent.md"
               grep -q '^tools: ' "$agents/sdd-reviewer.agent.md"
               if grep -qE '^(model|effort|color):' "$agents"/sdd-*.agent.md; then
                 echo "FAIL: copilot agent kept model/effort/color"; exit 1
               fi
+              pk_tools=$(grep -m1 '^tools:' "$agents/sdd-pen-keeper.agent.md")
+              case "$pk_tools" in *'pencil/*'*) ;; *) echo "FAIL: pen-keeper has no pencil/*"; exit 1 ;; esac
+              for src in agents/*.md; do
+                n=$(basename "$src" .md)
+                want=$(grep -m1 '^tools:' "$src" || true)
+                got=$(grep -m1 '^tools:' "$agents/sdd-$n.agent.md" || true)
+                case "$want" in
+                  *mcp__*)
+                    case "$got" in *mcp__*) echo "FAIL: sdd-$n kept Claude MCP names"; exit 1 ;; esac ;;
+                  *)
+                    test "$got" = "$want" || { echo "FAIL: sdd-$n tools line changed"; exit 1; } ;;
+                esac
+              done
               test "$(ls "$agents"/sdd-*.agent.md | grep -vc 'sdd-mine' | tr -dc '0-9')" -eq "$n_agents"
               grep -q '(copilot)' "$prefix/.claude/sdd.local.md"
             else

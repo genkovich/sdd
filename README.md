@@ -81,6 +81,10 @@ too. Undo: `copilot plugin uninstall sdd@sdd` (plugin) or `install.sh copilot --
 (checked on `specify`, one of the trimmed ones), but Copilot picking a skill on its own is less
 reliable — `SKILL_CHAR_BUDGET=60000` in the environment fits them all.
 
+The Pencil branch of `design-system` needs the script and an MCP server named `pencil` in
+Copilot. The script rewrites `pen-keeper`'s tool list to `pencil/*`. On the plugin path the agent
+keeps the Claude names (`mcp__pencil__…`), which Copilot matches to no Pencil tool.
+
 **Codex CLI** — `cd` into your project first (installs into `.agents/skills/` + `.codex/agents/`
 of the current directory; `--global` for `~`, `--prefix DIR` for an arbitrary directory):
 

@@ -26,7 +26,9 @@ agent pins the **role-fit tier alias** per
 for execution, `opus` for judgment — overridable at dispatch (the `judgment_model` switch, the
 `model_<role>` keys, env). `install.sh` rewrites the generated Cursor agent copies to
 `model: inherit` and drops `model:` from the Copilot ones (they run on the session model); the
-generated Codex TOML carries no model at all.
+generated Codex TOML carries no model at all. In the Copilot copies it also rewrites each MCP
+name in `tools:` (`mcp__<server>__<tool>`) to `<server>/*`, the form Copilot opens a server's
+tools for. Name a new MCP tool in `tools:` the Claude way and the rewrite follows.
 
 ## Before you open a PR
 
